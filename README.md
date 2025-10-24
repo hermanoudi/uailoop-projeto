@@ -75,6 +75,18 @@ Fluxos detalhados de interação usuário-sistema:
 - **Atualização de Geolocalização** - Mudança de endereço do vendedor
 - Diagramas em formato Mermaid (renderizados no GitHub)
 
+### 7. **FRONTEND_STACK.md** 🎨 Stack Frontend
+Documentação completa do Frontend (projeto separado):
+- **Stack Web**: React + Vite + TypeScript + TailwindCSS
+- **Stack Mobile**: React Native + Expo (futuro)
+- **State Management**: Zustand + React Query
+- **Forms**: React Hook Form + Zod
+- **API Integration**: Axios + JWT interceptors
+- **Deploy**: Vercel, Netlify (CDN global)
+- **Estrutura**: Organização por features
+- **Localização**: Formatadores brasileiros (CPF, CNPJ, CEP, moeda)
+- **⚠️ IMPORTANTE**: Frontend e Backend são repositórios separados
+
 ---
 
 ## 🎯 DECISÃO FINAL - STACK MVP
@@ -158,46 +170,179 @@ uv run uvicorn app.main:app --reload
 
 ## 📊 ESTRUTURA DO PROJETO
 
+### ⚠️ IMPORTANTE: Dois Repositórios Separados
+
+O projeto UaiLoop é composto por **DOIS repositórios/projetos independentes**:
+
 ```
-uailoop/
+┌─────────────────────────────────────────────────────────────┐
+│                  📦 REPOSITÓRIO 1: FRONTEND                  │
+│                  git@github.com:uailoop/frontend.git         │
+└─────────────────────────────────────────────────────────────┘
+
+uailoop-frontend/                  # Frontend Web (SPA)
+├── src/
+│   ├── app/                       # Pages/Routes
+│   │   ├── (auth)/                # Login, Register
+│   │   ├── (customer)/            # Área do cliente
+│   │   ├── (seller)/              # Área do vendedor
+│   │   └── (public)/              # Homepage, Explore
+│   │
+│   ├── components/                # Componentes reutilizáveis
+│   │   ├── ui/                    # Button, Input, Modal
+│   │   ├── forms/                 # LoginForm, RegisterForm
+│   │   ├── maps/                  # SellerMap, LocationPicker
+│   │   └── layout/                # Header, Footer
+│   │
+│   ├── features/                  # Organização por feature
+│   │   ├── auth/
+│   │   ├── sellers/
+│   │   └── subscriptions/
+│   │
+│   ├── services/                  # API integration
+│   │   ├── api.ts                 # Axios + interceptors
+│   │   ├── auth.service.ts
+│   │   ├── sellers.service.ts
+│   │   └── subscriptions.service.ts
+│   │
+│   ├── stores/                    # Zustand global state
+│   ├── hooks/                     # Custom React hooks
+│   ├── lib/                       # Utils, formatters
+│   └── types/                     # TypeScript types
+│
+├── public/                        # Assets estáticos
+├── .env.example                   # Template (VITE_API_URL)
+├── .env.local                     # Local env (gitignored)
+├── package.json                   # Dependencies
+├── vite.config.ts                 # Vite config
+├── tailwind.config.js             # TailwindCSS
+└── tsconfig.json                  # TypeScript config
+
+Stack: React 18 + Vite + TypeScript + TailwindCSS
+Deploy: Vercel, Netlify (CDN global)
+API Calls: https://api.uailoop.com.br/api/v1/*
+
+
+┌─────────────────────────────────────────────────────────────┐
+│                  📦 REPOSITÓRIO 2: BACKEND                   │
+│                  git@github.com:uailoop/backend.git          │
+└─────────────────────────────────────────────────────────────┘
+
+uailoop-backend/                   # Backend API (FastAPI)
 ├── system-design/                 # 📚 Esta documentação
-│   ├── GUIA MESTRE UAILOOP.md    # Documento base do projeto
-│   ├── SYSTEM_DESIGN.md           # ⭐ System design completo
-│   ├── TECH_ANALYSIS.md           # Análise técnica detalhada
-│   ├── SECURITY_GUIDE.md          # 🔐 Guia de segurança
-│   ├── BR_CNPJ_2026.md            # 🇧🇷 CNPJ Alfanumérico 2026
-│   ├── SEQUENCE_DIAGRAMS.md       # 📊 Diagramas de sequência
-│   └── README.md                  # Este arquivo
+│   ├── GUIA MESTRE UAILOOP.md
+│   ├── SYSTEM_DESIGN.md           # ⭐ Principal
+│   ├── TECH_ANALYSIS.md
+│   ├── SECURITY_GUIDE.md
+│   ├── BR_CNPJ_2026.md
+│   ├── SEQUENCE_DIAGRAMS.md
+│   ├── FRONTEND_STACK.md          # 🎨 Stack do frontend
+│   └── README.md
 │
 ├── app/                           # Código da aplicação
 │   ├── main.py                    # FastAPI app
-│   ├── core/                      # Configurações core
-│   │   ├── config.py              # Settings com Pydantic
+│   │
+│   ├── core/                      # Core config
+│   │   ├── config.py              # Settings (Pydantic)
 │   │   ├── security.py            # JWT, passwords
-│   │   └── celery_app.py          # Celery config
+│   │   └── celery_app.py          # Celery
+│   │
+│   ├── api/                       # API endpoints
+│   │   └── v1/
+│   │       ├── endpoints/
+│   │       │   ├── auth.py        # POST /api/v1/auth/login
+│   │       │   ├── sellers.py     # GET /api/v1/sellers/nearby
+│   │       │   ├── customers.py
+│   │       │   ├── products.py
+│   │       │   └── subscriptions.py
+│   │       └── router.py
+│   │
 │   ├── models/                    # SQLAlchemy models
+│   │   ├── user.py
+│   │   ├── seller.py
+│   │   ├── customer.py
+│   │   ├── product.py
+│   │   └── subscription.py
+│   │
 │   ├── schemas/                   # Pydantic schemas
+│   │   ├── auth.py
+│   │   ├── seller.py
+│   │   └── subscription.py
+│   │
 │   ├── services/                  # Business logic
-│   ├── repositories/              # Data access
-│   └── api/                       # API endpoints
+│   │   ├── auth_service.py
+│   │   ├── geo_service.py         # PostGIS queries
+│   │   ├── payment_service.py     # Pagar.me
+│   │   └── notification_service.py
+│   │
+│   ├── repositories/              # Data access layer
+│   │   ├── seller_repository.py
+│   │   └── subscription_repository.py
+│   │
+│   └── utils/                     # Utils
+│       ├── validators.py          # CPF, CNPJ, CEP
+│       └── formatters.py
 │
 ├── scripts/                       # Scripts úteis
 │   ├── generate_secrets.py        # Gera senhas seguras
-│   └── init-db.sql                # Init database
+│   ├── setup.sh                   # Setup inicial
+│   └── init-db.sql
 │
 ├── alembic/                       # Database migrations
-│   └── versions/
+│   ├── versions/
+│   └── env.py
 │
 ├── tests/                         # Testes
-│   └── ...
+│   ├── unit/
+│   └── integration/
 │
-├── .env.example                   # ✅ Template de variáveis
-├── .env                           # ❌ NÃO COMMITAR (em .gitignore)
-├── .gitignore                     # Git ignore
-├── docker-compose.yml             # Docker setup
-├── Dockerfile                     # Container image
-├── pyproject.toml                 # UV config
-└── uv.lock                        # Lock file
+├── .env.example                   # ✅ Template
+├── .env                           # ❌ NÃO COMMITAR
+├── .gitignore
+├── docker-compose.yml             # PostgreSQL, Redis, RabbitMQ
+├── Dockerfile
+├── Makefile                       # Comandos úteis
+├── pyproject.toml                 # UV dependencies
+└── uv.lock
+
+Stack: FastAPI + PostgreSQL + PostGIS + Redis + RabbitMQ
+Deploy: Render, Railway, AWS, GCP
+Endpoints: /api/v1/*
+```
+
+### Comunicação Entre Projetos
+
+```typescript
+// FRONTEND (TypeScript)
+const API_URL = 'https://api.uailoop.com.br'
+
+fetch(`${API_URL}/api/v1/sellers/nearby?lat=-19.9&lng=-43.9`, {
+  headers: {
+    'Authorization': `Bearer ${access_token}`
+  }
+})
+```
+
+```python
+# BACKEND (Python)
+from fastapi import FastAPI, Depends
+from fastapi.middleware.cors import CORSMiddleware
+
+app = FastAPI()
+
+# CORS - Permitir frontend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://uailoop.com.br", "http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+@app.get("/api/v1/sellers/nearby")
+async def get_nearby_sellers(lat: float, lng: float):
+    # Retorna JSON (frontend renderiza)
+    return {"sellers": [...]}
 ```
 
 ---
@@ -344,6 +489,16 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 
 ## 📝 CHANGELOG
 
+### v1.3.0 (Outubro 2025)
+- ✅ **Esclarecimento CRÍTICO**: Frontend e Backend são projetos SEPARADOS
+- ✅ Documentação completa do Frontend (FRONTEND_STACK.md)
+- ✅ Stack recomendada: React + Vite + TypeScript + TailwindCSS
+- ✅ Estrutura de pastas Frontend + Backend (dois repos)
+- ✅ Exemplos de comunicação Frontend ↔️ Backend (REST API)
+- ✅ Diagrama de arquitetura atualizado mostrando separação
+- ✅ Vantagens e trade-offs da arquitetura separada
+- ✅ Guia de deploy independente (Vercel para frontend, Render para backend)
+
 ### v1.2.0 (Outubro 2025)
 - ✅ Diagramas de Sequência completos (SEQUENCE_DIAGRAMS.md)
 - ✅ 8 fluxos principais documentados com Mermaid
@@ -384,4 +539,4 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 **Dúvidas? Consulte os documentos específicos ou abra uma issue!**
 
 *Última atualização: Outubro 2025*
-*Versão: 1.2.0*
+*Versão: 1.3.0*

@@ -27,40 +27,105 @@
 
 ## 🎯 VISÃO GERAL DA ARQUITETURA {#visão-geral}
 
-### Diagrama de Arquitetura de Alto Nível
+### ⚠️ IMPORTANTE: Arquitetura Frontend/Backend Separados
+
+**NÃO é um monolito!** O projeto é dividido em **DOIS repositórios/projetos independentes**:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                         CLIENT LAYER                             │
+│                    📦 PROJETO 1: FRONTEND                        │
+│                    (Repositório Separado)                        │
 ├─────────────────────────────────────────────────────────────────┤
-│  Web App (HTML/CSS/JS) + Mobile App (Future)                    │
-│  - Geolocalização do navegador                                   │
-│  - Interface em PT-BR                                            │
-└────────────────────┬────────────────────────────────────────────┘
-                     │
-                     │ HTTPS/WSS
-                     ▼
+│  Tecnologias: React/Vue/Svelte + TypeScript                     │
+│  Deploy: Vercel, Netlify, CloudFlare Pages (CDN Global)         │
+│  Repositório: uailoop-frontend/                                 │
+└─────────────────────────────────────────────────────────────────┘
+                                 │
+                                 │ HTTP REST API
+                                 │ (JSON only)
+                                 ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│                      CDN / WAF (Cloudinary)                      │
+│                    📦 PROJETO 2: BACKEND                         │
+│                    (Repositório Separado)                        │
 ├─────────────────────────────────────────────────────────────────┤
-│  - DDoS Protection                                               │
-│  - Static Assets (imagens, CSS, JS)                              │
-└────────────────────┬────────────────────────────────────────────┘
-                     │
-                     ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    APPLICATION LAYER                             │
-├─────────────────────────────────────────────────────────────────┤
-│  FastAPI (Async) - Python 3.12+ com Middleware Nativo           │
-│  ┌────────────────┬──────────────────┬────────────────────────┐ │
-│  │  Auth Service  │  Seller Service  │  Customer Service      │ │
-│  ├────────────────┼──────────────────┼────────────────────────┤ │
-│  │  Product Svc   │  Subscription    │  Payment Service       │ │
-│  ├────────────────┼──────────────────┼────────────────────────┤ │
-│  │  Geo Service   │  Notification    │  Analytics Service     │ │
-│  └────────────────┴──────────────────┴────────────────────────┘ │
-│  Middlewares: CORS | Rate Limit | Auth (JWT) | Security Headers │
-└────┬──────────────┬───────────────┬──────────────┬─────────────┘
+│  Tecnologias: FastAPI + PostgreSQL + Redis                      │
+│  Deploy: Render, Railway, AWS, GCP                              │
+│  Repositório: uailoop-backend/                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Diagrama de Arquitetura de Alto Nível
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                          FRONTEND LAYER                                  │
+│                     (Projeto/Repositório Separado)                       │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                           │
+│  ┌─────────────────────────────┐    ┌────────────────────────────────┐ │
+│  │   WEB APP (SPA)             │    │   MOBILE APP (Futuro)          │ │
+│  │  ┌───────────────────────┐  │    │  ┌──────────────────────────┐ │ │
+│  │  │  React/Vue/Svelte     │  │    │  │  React Native / Flutter  │ │ │
+│  │  │  TypeScript           │  │    │  │  TypeScript/Dart         │ │ │
+│  │  │  TailwindCSS          │  │    │  │                          │ │ │
+│  │  │  React Query/SWR      │  │    │  │  Expo / Native           │ │ │
+│  │  │  Zustand/Redux        │  │    │  │                          │ │ │
+│  │  └───────────────────────┘  │    │  └──────────────────────────┘ │ │
+│  │                             │    │                                │ │
+│  │  Deploy: Vercel/Netlify    │    │  Deploy: App Store/Play Store │ │
+│  │  CDN: Global (edge cache)  │    │                                │ │
+│  └─────────────────────────────┘    └────────────────────────────────┘ │
+│                                                                           │
+│  Features:                                                                │
+│  - Geolocalização (navigator.geolocation)                                │
+│  - Interface PT-BR                                                        │
+│  - PWA (offline first)                                                    │
+│  - Responsivo (mobile-first)                                              │
+│                                                                           │
+└─────────────────────────┬───────────────────────────────────────────────┘
+                          │
+                          │ HTTPS REST API
+                          │ JSON Request/Response
+                          │ Authorization: Bearer <JWT>
+                          │
+                          ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                      CDN / WAF Layer (Opcional)                          │
+├─────────────────────────────────────────────────────────────────────────┤
+│  Cloudflare / AWS CloudFront                                             │
+│  - DDoS Protection                                                       │
+│  - Rate Limiting                                                         │
+│  - SSL/TLS Termination                                                   │
+└─────────────────────────┬───────────────────────────────────────────────┘
+                          │
+                          ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                        BACKEND API LAYER                                 │
+│                    (Projeto/Repositório Separado)                        │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                           │
+│  FastAPI (Async) - Python 3.12+ - API REST Pura (JSON Only)             │
+│                                                                           │
+│  Endpoints: /api/v1/*                                                    │
+│  ┌──────────────────┬─────────────────────┬─────────────────────────┐   │
+│  │  Auth Service    │  Seller Service     │  Customer Service       │   │
+│  │  - POST /login   │  - GET /sellers     │  - GET /customers/me    │   │
+│  │  - POST /refresh │  - POST /sellers    │  - PATCH /customers/me  │   │
+│  ├──────────────────┼─────────────────────┼─────────────────────────┤   │
+│  │  Product Svc     │  Subscription Svc   │  Payment Service        │   │
+│  │  - GET /products │  - POST /subscribe  │  - POST /payments       │   │
+│  │  - POST /product │  - DELETE /cancel   │  - GET /invoices        │   │
+│  ├──────────────────┼─────────────────────┼─────────────────────────┤   │
+│  │  Geo Service     │  Notification Svc   │  Analytics Service      │   │
+│  │  - GET /nearby   │  - POST /notify     │  - GET /metrics         │   │
+│  │  - GET /distance │  - GET /history     │  - POST /events         │   │
+│  └──────────────────┴─────────────────────┴─────────────────────────┘   │
+│                                                                           │
+│  Middlewares: CORS | Rate Limit | Auth (JWT) | Security Headers          │
+│                                                                           │
+│  Deploy: Render, Railway, AWS EC2, GCP Cloud Run                         │
+│                                                                           │
+└────┬──────────────┬───────────────┬──────────────┬───────────────────────┘
      │              │               │              │
      ▼              ▼               ▼              ▼
 ┌──────────┐  ┌──────────┐  ┌────────────┐  ┌──────────────┐
@@ -87,15 +152,135 @@
             └──────────────┘
 ```
 
+### Por Que Frontend e Backend Separados?
+
+#### ✅ Vantagens
+
+1. **Escalabilidade Independente**
+   - Frontend: CDN global (edge caching)
+   - Backend: Múltiplos servidores (load balancer)
+   - Escale cada camada conforme necessidade
+
+2. **Times Separados**
+   - Frontend dev trabalha em paralelo com Backend dev
+   - Releases independentes
+   - Menor risco de conflitos
+
+3. **Multi-Plataforma**
+   - Mesma API para Web + Mobile + Desktop
+   - Uma única fonte de verdade (backend)
+   - Consistência entre plataformas
+
+4. **Deploy Independente**
+   - Atualizar frontend sem tocar backend
+   - Rollback independente
+   - CI/CD separado
+
+5. **Performance**
+   - Frontend servido via CDN (latência ~10ms)
+   - Backend otimizado para processamento
+   - Cache em múltiplos níveis
+
+6. **Tecnologias Apropriadas**
+   - Frontend: JavaScript/TypeScript (ecosystem rico)
+   - Backend: Python (ML, geolocalização, processamento)
+
+#### ⚠️ Trade-offs
+
+1. **Complexidade Inicial**
+   - Dois repositórios para gerenciar
+   - Dois deploys separados
+   - CORS configuration necessária
+
+2. **Latência Extra**
+   - Network call entre frontend e backend
+   - Mitigado com cache e CDN
+
+3. **Sincronização**
+   - Contratos de API (OpenAPI/Swagger)
+   - Versionamento de API (/api/v1, /api/v2)
+
+### Comunicação Frontend ↔️ Backend
+
+```typescript
+// FRONTEND (React/Vue/Svelte)
+// src/services/api.ts
+
+const API_BASE_URL = process.env.VITE_API_URL || 'https://api.uailoop.com.br'
+
+// Exemplo: Login
+async function login(email: string, password: string) {
+  const response = await fetch(`${API_BASE_URL}/api/v1/auth/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email, password })
+  })
+
+  if (!response.ok) throw new Error('Login failed')
+
+  return response.json() // { access_token, refresh_token, user }
+}
+
+// Exemplo: Buscar vendedores próximos
+async function getNearbyLellers(lat: number, lng: number, radius: number = 10) {
+  const token = localStorage.getItem('access_token')
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/v1/sellers/nearby?lat=${lat}&lng=${lng}&radius=${radius}`,
+    {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    }
+  )
+
+  return response.json() // Seller[]
+}
+```
+
+```python
+# BACKEND (FastAPI)
+# app/api/v1/endpoints/sellers.py
+
+from fastapi import APIRouter, Depends
+from app.core.auth import get_current_user
+
+router = APIRouter()
+
+@router.get("/sellers/nearby")
+async def get_nearby_sellers(
+    lat: float,
+    lng: float,
+    radius: float = 10.0,
+    current_user = Depends(get_current_user)  # JWT validation
+):
+    """
+    Retorna vendedores próximos (JSON only).
+    Frontend renderiza a UI.
+    """
+    sellers = await geo_service.find_nearby_sellers(lat, lng, radius)
+
+    return {
+        "sellers": sellers,
+        "total": len(sellers),
+        "radius_km": radius
+    }
+```
+
 ### Princípios de Design
 
-1. **Async First**: Todas as operações I/O são assíncronas
-2. **Geo-Aware**: Geolocalização é parte central do sistema
-3. **Brazil-Native**: Formatos, validações e integrações brasileiras
-4. **Multi-Tenant**: Isolamento rigoroso de dados por seller
-5. **Cache-Heavy**: Redis para performance e redução de carga no DB
-6. **API-First**: Backend como API REST pura
-7. **Scalable**: Horizontal scaling com stateless services
+1. **API-First**: Backend expõe apenas JSON, nunca HTML
+2. **Stateless**: Backend não mantém sessão (JWT em cada request)
+3. **RESTful**: Endpoints seguem convenções REST
+4. **Versioning**: `/api/v1/`, `/api/v2/` para backward compatibility
+5. **CORS Configurado**: Frontend permitido via whitelist
+6. **Async First**: Backend com I/O assíncrono (FastAPI async)
+7. **Geo-Aware**: Geolocalização é parte central do sistema
+8. **Brazil-Native**: Formatos, validações e integrações brasileiras
+9. **Multi-Tenant**: Isolamento rigoroso de dados por seller
+10. **Cache-Heavy**: Redis para performance e redução de carga no DB
 
 ---
 
