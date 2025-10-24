@@ -1,0 +1,398 @@
+# ============================================================================
+# UAILOOP - .gitignore
+# ============================================================================
+# IMPORTANTE: Nunca commite credenciais, senhas ou dados sensíveis!
+# ============================================================================
+
+# ============================================================================
+# ENVIRONMENT VARIABLES - CRÍTICO!
+# ============================================================================
+.env
+.env.local
+.env.*.local
+.env.development
+.env.staging
+.env.production
+
+# Backup de .env (se alguém criar)
+.env.backup
+.env.old
+*.env.bak
+
+# ============================================================================
+# SECRETS & CREDENTIALS
+# ============================================================================
+*.key
+*.pem
+*.p12
+*.pfx
+*.cert
+*.crt
+secrets/
+credentials/
+service-account.json
+.secrets/
+*.secret
+
+# OAuth & JWT
+*.jwt
+*.token
+
+# ============================================================================
+# DATABASE
+# ============================================================================
+*.db
+*.sqlite
+*.sqlite3
+dump.sql
+*.dump
+backup/
+backups/*.sql
+*.bak
+
+# PostgreSQL
+postgres_data/
+pgdata/
+
+# ============================================================================
+# PYTHON
+# ============================================================================
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# poetry
+poetry.lock
+
+# pdm
+.pdm.toml
+
+# PEP 582
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# ============================================================================
+# FASTAPI / UVICORN
+# ============================================================================
+*.log
+logs/
+*.pid
+
+# ============================================================================
+# DOCKER
+# ============================================================================
+docker-compose.override.yml
+.docker/
+*.tar
+
+# Volumes
+postgres_data/
+redis_data/
+rabbitmq_data/
+
+# ============================================================================
+# REDIS
+# ============================================================================
+dump.rdb
+appendonly.aof
+*.rdb
+*.aof
+
+# ============================================================================
+# IDE & EDITORS
+# ============================================================================
+# VSCode
+.vscode/
+*.code-workspace
+
+# PyCharm
+.idea/
+*.iml
+*.iws
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+.*.sw?
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# NetBeans
+nbproject/
+build/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# ============================================================================
+# OPERATING SYSTEM
+# ============================================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ============================================================================
+# TEMPORARY FILES
+# ============================================================================
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*.old
+*.orig
+
+# ============================================================================
+# LOGS
+# ============================================================================
+*.log
+logs/
+log/
+*.log.*
+
+# ============================================================================
+# MONITORING & PROFILING
+# ============================================================================
+.profiling/
+*.prof
+*.pstats
+
+# ============================================================================
+# TESTING
+# ============================================================================
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.hypothesis/
+
+# ============================================================================
+# CI/CD
+# ============================================================================
+.github/workflows/*.local.yml
+
+# ============================================================================
+# MIGRATIONS (opcionalmente ignore, mas geralmente deve ser commitado)
+# ============================================================================
+# alembic/versions/*.py  # Descomente se não quiser versionar migrations
+
+# ============================================================================
+# DOCUMENTATION
+# ============================================================================
+docs/_build/
+site/
+
+# ============================================================================
+# MISC
+# ============================================================================
+.cache/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+node_modules/  # Se tiver frontend em Node
+package-lock.json
+yarn.lock
+
+# ============================================================================
+# PROJECT SPECIFIC
+# ============================================================================
+# Adicione aqui arquivos específicos do projeto que não devem ser versionados
+
+# Dados de teste
+test_data/
+fixtures/large_files/
+
+# Uploads locais
+uploads/
+media/
+
+# Reports
+reports/
+*.pdf
+*.xlsx
+
+# ============================================================================
+# NOTES
+# ============================================================================
+# LEMBRE-SE:
+# 1. Nunca commite o arquivo .env
+# 2. Sempre use .env.example como template
+# 3. Senhas devem estar em variáveis de ambiente ou secrets manager
+# 4. Antes de commitar, execute: git status
+# 5. Use pre-commit hooks para validação automática
+# ============================================================================
